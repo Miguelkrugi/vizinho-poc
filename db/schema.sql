@@ -45,12 +45,13 @@ CREATE TABLE ocorrencia (
   condominio_id  int  NOT NULL REFERENCES condominio(id),
   numero         text NOT NULL UNIQUE,           -- n.º do pedido mostrado na confirmação
   autor_id       int  NOT NULL REFERENCES utilizador(id),
-  categoria      text NOT NULL,                  -- elevador, água, luz, limpeza, garagem, outro
+  categoria      text NOT NULL,                  -- elevador, água, luz, limpeza, ruído, outro
   local          text NOT NULL,                  -- ex.: 'Elevador', 'Garagem -1'
   titulo         text NOT NULL,
   descricao      text NOT NULL DEFAULT '',
   estado         text NOT NULL DEFAULT 'reportada'
                  CHECK (estado IN ('reportada','em_analise','em_resolucao','resolvida')),
+  mostrar_nome   boolean NOT NULL DEFAULT true,  -- false: a administração não vê quem reportou (os vizinhos nunca veem)
   junta_a        int  REFERENCES ocorrencia(id), -- preenchido quando o admin junta pedidos repetidos
   criada_em      timestamptz NOT NULL DEFAULT app_agora(),
   atualizada_em  timestamptz NOT NULL DEFAULT app_agora()
@@ -80,6 +81,7 @@ CREATE TABLE notificacao (
   tipo           text NOT NULL CHECK (tipo IN ('estado','consumo','aviso')),
   titulo         text NOT NULL,
   texto          text NOT NULL,
+  rota           text,                           -- ecrã a abrir quando não há ocorrência (avisos de consumo)
   lida           boolean NOT NULL DEFAULT false,
   criada_em      timestamptz NOT NULL DEFAULT app_agora()
 );

@@ -61,6 +61,8 @@ const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'client', 'dist
 if (existsSync(dist)) {
   app.use(express.static(dist));
   app.get(/^\/(?!api).*/, (_req, res) => res.sendFile(join(dist, 'index.html')));
+} else {
+  app.get('/', (_req, res) => res.send('Isto é só a API. Em desenvolvimento, corre <code>npm run dev:client</code> e abre <a href="http://localhost:5173">http://localhost:5173</a>.'));
 }
 
 const port = process.env.PORT || 3000;

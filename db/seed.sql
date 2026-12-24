@@ -6,11 +6,11 @@
 INSERT INTO app_config (data_demo) VALUES ('2026-12-30');
 
 INSERT INTO condominio (id, nome, morada) VALUES
-  (1, 'Edifício Vizinho', 'Rua das Flores, 12, Lisboa');
+  (1, 'Edifício Aurora', 'Rua das Flores, 12, Lisboa');
 
 INSERT INTO fracao (id, condominio_id, designacao, n_pessoas) VALUES
   (1, 1, 'R/C Esq.', 2), (2, 1, 'R/C Dto.', 1),
-  (3, 1, '1.º Esq.', 3), (4, 1, '1.º Dto.', 2),
+  (3, 1, '4.º Esq.', 3), (4, 1, '4.º Dto.', 2),
   (5, 1, '2.º Esq.', 4), (6, 1, '2.º Dto.', 2),
   (7, 1, '3.º Esq.', 2), (8, 1, '3.º Dto.', 1);
 
@@ -27,20 +27,20 @@ INSERT INTO utilizador (id, condominio_id, fracao_id, nome, papel) VALUES
 -- Ocorrências (datas relativas ao "hoje" da app)
 INSERT INTO ocorrencia (id, condominio_id, numero, autor_id, categoria, local, titulo, descricao, estado, criada_em, atualizada_em) VALUES
   (1, 1, 'OC-0041', 4, 'elevador', 'Elevador', 'Elevador parado',
-      'O elevador não sai do rés-do-chão desde manhã.', 'em_analise', app_agora() - interval '1 day 3 hours', app_agora() - interval '20 hours'),
+      'O elevador não sai do rés-do-chão.', 'em_analise', app_agora() - interval '2 hours', app_agora() - interval '1 hour'),
   (2, 1, 'OC-0042', 6, 'elevador', 'Elevador', 'Elevador não funciona',
-      'Carrego no botão e não acontece nada.', 'reportada', app_agora() - interval '22 hours', app_agora() - interval '22 hours'),
-  (3, 1, 'OC-0039', 5, 'luz', 'Escadas · 2.º andar', 'Lâmpada fundida nas escadas',
+      'Carrego no botão e não acontece nada.', 'reportada', app_agora() - interval '90 minutes', app_agora() - interval '90 minutes'),
+  (3, 1, 'OC-0039', 5, 'luz', 'Escadas', 'Lâmpada fundida nas escadas',
       'A luz do patamar do 2.º andar não acende.', 'em_resolucao', app_agora() - interval '4 days', app_agora() - interval '2 days'),
-  (4, 1, 'OC-0043', 7, 'garagem', 'Garagem -1', 'Portão da garagem faz barulho',
+  (4, 1, 'OC-0043', 7, 'outro', 'Garagem', 'Portão da garagem faz barulho',
       'Range muito ao abrir e fechar.', 'reportada', app_agora() - interval '6 hours', app_agora() - interval '6 hours'),
   (5, 1, 'OC-0035', 3, 'limpeza', 'Entrada', 'Caixa do correio partida',
       'A porta da caixa do 3.º Esq. não fecha.', 'resolvida', app_agora() - interval '12 days', app_agora() - interval '7 days');
 
 INSERT INTO ocorrencia_historico (ocorrencia_id, estado, mensagem, autor_id, criado_em) VALUES
-  (1, 'reportada',   'Pedido criado.', 4, app_agora() - interval '1 day 3 hours'),
-  (1, 'em_analise',  'Vamos contactar a empresa de manutenção.', 2, app_agora() - interval '20 hours'),
-  (2, 'reportada',   'Pedido criado.', 6, app_agora() - interval '22 hours'),
+  (1, 'reportada',   'Pedido criado.', 4, app_agora() - interval '2 hours'),
+  (1, 'em_analise',  'Vamos contactar a empresa de manutenção.', 2, app_agora() - interval '1 hour'),
+  (2, 'reportada',   'Pedido criado.', 6, app_agora() - interval '90 minutes'),
   (3, 'reportada',   'Pedido criado.', 5, app_agora() - interval '4 days'),
   (3, 'em_analise',  'Pedido recebido, a verificar.', 2, app_agora() - interval '3 days'),
   (3, 'em_resolucao','Eletricista agendado para sexta de manhã.', 2, app_agora() - interval '2 days'),

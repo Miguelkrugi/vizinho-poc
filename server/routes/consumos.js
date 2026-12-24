@@ -39,7 +39,7 @@ async function semana(fracao, util) {
   const comp = dias.filter(d => d.atual != null && d.anterior != null);
   const sa = comp.reduce((s, d) => s + d.atual, 0), sb = comp.reduce((s, d) => s + d.anterior, 0);
   const variacao = sb ? Math.round(((sa - sb) / sb) * 100) : null;
-  return { utilidade: util, unidade: UNIDADE[util], hoje, dias, variacao, zona: await zonaDiaria(fracao, util, seg) };
+  return { utilidade: util, unidade: UNIDADE[util], hoje, dias, variacao, soma_atual: r1(sa), soma_anterior: r1(sb), zona: await zonaDiaria(fracao, util, seg) };
 }
 
 // Resumo para o Início: uma linha por utilidade com dados
@@ -49,7 +49,7 @@ r.get('/resumo', async (req, res) => {
   const ordem = ['agua', 'luz', 'gas'].filter(u => tem.some(t => t.utilidade === u));
   res.json(await Promise.all(ordem.map(async u => {
     const s = await semana(req.user.fracao_id, u);
-    return { utilidade: u, unidade: s.unidade, variacao: s.variacao };
+    return { utilidade: u, unidade: s.unidade, variacao: s.variacao, atual: s.soma_atual, anterior: s.soma_anterior };
   })));
 });
 
@@ -78,13 +78,18 @@ r.get('/dia', async (req, res) => {
       FROM h WHERE dia < $3::date GROUP BY hora)
     SELECT g.hora, (SELECT v FROM h WHERE h.dia = $3::date AND h.hora = g.hora) AS valor, b.min, b.max
     FROM generate_series(0, 23) AS g(hora) LEFT JOIN banda b ON b.hora = g.hora ORDER BY g.hora`, [f, u, dia]);
+  // Linha do mês: totais dos 30 dias que terminam no dia escolhido (dias sem leitura ficam a null)
+  const mes = await q(`
+    WITH d AS (${DIARIO})
+    SELECT ($3::date - i)::text AS dia, (SELECT total FROM d WHERE d.dia = $3::date - i) AS total
+    FROM generate_series(29, 0, -1) AS g(i)`, [f, u, dia]);
   const lista = horas.map(h => ({ hora: h.hora, valor: r1(h.valor), min: r1(h.min), max: r1(h.max) }));
   const comValor = lista.filter(h => h.valor != null);
   const total = comValor.length ? r1(comValor.reduce((s, h) => s + h.valor, 0)) : null;
   const zona = await zonaDiaria(f, u, dia);
   const pico = comValor.reduce((m, h) => (m && m.valor >= h.valor ? m : h), null);
   res.json({
-    utilidade: u, unidade: UNIDADE[u], dia, horas: lista, total, zona,
+    utilidade: u, unidade: UNIDADE[u], dia, horas: lista, mes: mes.map(m => ({ dia: m.dia, total: r1(m.total) })), total, zona,
     acima_do_normal: total != null && zona != null && total > zona.max,
     pico,
   });

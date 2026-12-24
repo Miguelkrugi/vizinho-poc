@@ -14,7 +14,7 @@ export const ESTADOS = {
 // Caixa única de ocorrências (ecrã 15): inclui quantas parecem repetidas (mesma categoria, ativas)
 r.get('/ocorrencias', async (req, res) => {
   res.json(await q(`
-    SELECT o.id, o.numero, o.categoria, o.local, o.titulo, o.estado, o.criada_em, u.nome AS autor,
+    SELECT o.id, o.numero, o.categoria, o.local, o.titulo, o.estado, o.criada_em, CASE WHEN o.mostrar_nome THEN u.nome ELSE 'Anónimo' END AS autor,
            (SELECT count(*)::int FROM ocorrencia_afetado a WHERE a.ocorrencia_id = o.id) AS afetados,
            (SELECT count(*)::int FROM ocorrencia x
              WHERE x.condominio_id = o.condominio_id AND x.id <> o.id AND x.junta_a IS NULL
@@ -27,7 +27,7 @@ r.get('/ocorrencias', async (req, res) => {
 // Detalhe para atualizar (ecrã 16): pedidos parecidos e quantas pessoas vão ser notificadas
 r.get('/ocorrencias/:id', async (req, res) => {
   const [o] = await q(`
-    SELECT o.id, o.numero, o.categoria, o.local, o.titulo, o.descricao, o.estado, o.criada_em, u.nome AS autor,
+    SELECT o.id, o.numero, o.categoria, o.local, o.titulo, o.descricao, o.estado, o.criada_em, CASE WHEN o.mostrar_nome THEN u.nome ELSE 'Anónimo' END AS autor,
            (SELECT count(*)::int FROM (
               SELECT autor_id FROM ocorrencia WHERE id = o.id OR junta_a = o.id
               UNION SELECT utilizador_id FROM ocorrencia_afetado WHERE ocorrencia_id = o.id) p) AS a_notificar
@@ -35,7 +35,7 @@ r.get('/ocorrencias/:id', async (req, res) => {
     WHERE o.id = $1 AND o.condominio_id = $2 AND o.junta_a IS NULL`, [req.params.id, req.user.condominio_id]);
   if (!o) return res.status(404).json({ erro: 'Ocorrência não encontrada.' });
   o.semelhantes = await q(`
-    SELECT x.id, x.numero, x.titulo, x.descricao, x.criada_em, u.nome AS autor
+    SELECT x.id, x.numero, x.titulo, x.descricao, x.criada_em, CASE WHEN x.mostrar_nome THEN u.nome ELSE 'Anónimo' END AS autor
     FROM ocorrencia x JOIN utilizador u ON u.id = x.autor_id
     WHERE x.condominio_id = $1 AND x.id <> $2 AND x.junta_a IS NULL AND x.categoria = $3 AND x.estado <> 'resolvida'
     ORDER BY x.criada_em DESC`, [req.user.condominio_id, o.id, o.categoria]);

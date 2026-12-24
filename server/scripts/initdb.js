@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { pool } from '../db.js';
 
 const dbDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'db');
-const files = ['schema.sql', 'seed.sql', 'consumos.sql'];
+const files = ['schema.sql', 'seed.sql', 'consumos.sql', 'avisos.sql'];
 
 for (const f of files) {
   const p = join(dbDir, f);

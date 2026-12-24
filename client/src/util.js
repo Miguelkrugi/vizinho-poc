@@ -10,10 +10,12 @@ export const CATEGORIAS = {
   elevador: { nome: 'Elevador', local: 'Elevador' },
   'água':   { nome: 'Água', local: '' },
   luz:      { nome: 'Luz', local: '' },
-  garagem:  { nome: 'Garagem', local: 'Garagem -1' },
   limpeza:  { nome: 'Limpeza', local: '' },
+  'ruído':  { nome: 'Ruído', local: '' },
   outro:    { nome: 'Outro', local: '' },
 };
+
+export const LOCAIS = ['Elevador', 'Entrada', 'Escadas', 'Garagem', 'Cobertura', 'Outro local'];
 
 export const ESTADOS = {
   reportada:    { nome: 'Reportada' },

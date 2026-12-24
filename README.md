@@ -48,7 +48,7 @@ Entre participantes, corre `npm run db:init` para repor os dados iniciais.
 ## Estrutura
 
 ```
-db/        schema.sql (tabelas) · seed.sql (prédio, personas, ocorrências) · consumos.sql (leituras reais)
+db/        schema.sql (tabelas) · seed.sql (prédio, personas, ocorrências) · consumos.sql (leituras reais) · avisos.sql (avisos calculados)
 server/    API Express (routes/ocorrencias, consumos, admin)
 client/    app React (screens/ = ecrãs do lo-fi, components/graficos.jsx = gráficos em SVG)
 ```

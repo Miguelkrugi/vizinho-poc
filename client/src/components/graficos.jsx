@@ -129,7 +129,7 @@ export function GraficoDia({ dados }) {
           );
         })}
         {[0, 6, 12, 18, 23].map(h => (
-          <text key={h} x={x(h)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--texto-sec)">{h}h</text>
+          <text key={h} x={x(h)} y={H - 8} textAnchor={h === 23 ? 'end' : 'middle'} fontSize="11" fill="var(--texto-sec)">{h}h</text>
         ))}
         {foco != null && <line x1={x(foco)} x2={x(foco)} y1={M.t} y2={M.t + ih} stroke="var(--texto-sec)" strokeWidth="1" />}
         <rect x={M.l} y={M.t} width={iw} height={ih} fill="transparent"
@@ -157,5 +157,76 @@ export function GraficoDia({ dados }) {
         <span style={{ color: 'var(--alerta-texto)' }}>▲ acima do normal</span>
       </div>
     </div>
+  );
+}
+
+/* Ecrã 09 · linha do mês: total de cada dia sobre a zona de consumo normal. O dia aberto fica marcado. */
+export function GraficoMes({ dados }) {
+  const [foco, setFoco] = useState(null);
+  const W = 340, H = 190, M = { t: 24, r: 10, b: 24, l: 40 };
+  const cor = UTILIDADES[dados.utilidade].cor;
+  const { mes, zona, unidade } = dados, n = mes.length;
+  const { topo, passos } = escala(Math.max(...mes.map(d => d.total ?? 0), zona?.max ?? 0));
+  const iw = W - M.l - M.r, ih = H - M.t - M.b;
+  const x = i => M.l + (i / (n - 1)) * iw;
+  const y = v => M.t + ih - (v / topo) * ih;
+  // dias sem leitura interrompem a linha, em vez de a ligarem por cima da falha
+  const linha = mes.map((d, i) => (d.total == null ? '' : `${i && mes[i - 1].total != null ? 'L' : 'M'}${x(i)},${y(d.total)}`)).join(' ');
+  const ult = mes[n - 1], acima = zona && ult.total > zona.max;
+  const tocar = (clientX, el) => {
+    const b = el.getBoundingClientRect();
+    setFoco(Math.max(0, Math.min(n - 1, Math.round(((clientX - b.left) / b.width) * (n - 1)))));
+  };
+  return (
+    <div style={{ position: 'relative' }}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Consumo por dia nos últimos 30 dias, com a zona de consumo normal">
+        {zona && <rect x={M.l} width={iw} y={y(zona.max)} height={y(zona.min) - y(zona.max)} fill="var(--primaria-clara)" />}
+        {passos.map(p => (
+          <g key={p}>
+            <line x1={M.l} x2={W - M.r} y1={y(p)} y2={y(p)} stroke="#E7EAEC" />
+            <text x={M.l - 6} y={y(p) + 4} textAnchor="end" fontSize="10" fill="var(--texto-sec)">{num(p)}</text>
+          </g>
+        ))}
+        {zona && [zona.min, zona.max].map(v => (
+          <line key={v} x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} stroke="var(--primaria)" strokeDasharray="3 3" />
+        ))}
+        <path d={linha} fill="none" stroke={cor} strokeWidth="2" strokeLinejoin="round" />
+        {ult.total != null && <circle cx={x(n - 1)} cy={y(ult.total)} r="4" fill={cor} stroke="#fff" strokeWidth="2" />}
+        {ult.total != null && (
+          <text x={W - M.r} y={14} textAnchor="end" fontSize="11" fontWeight="600" fill={acima ? 'var(--alerta-texto)' : 'var(--texto)'}>
+            {num(ult.total)} {unidade}{acima ? ' ▲' : ''}
+          </text>
+        )}
+        <text x={M.l} y={H - 6} fontSize="11" fill="var(--texto-sec)">{dataCurta(mes[0].dia)}</text>
+        <text x={W - M.r} y={H - 6} textAnchor="end" fontSize="11" fill="var(--texto-sec)">{dataCurta(ult.dia)}</text>
+        {foco != null && <line x1={x(foco)} x2={x(foco)} y1={M.t} y2={M.t + ih} stroke="var(--texto-sec)" />}
+        <rect x={M.l} y={M.t} width={iw} height={ih} fill="transparent"
+          onMouseMove={e => tocar(e.clientX, e.currentTarget)} onTouchStart={e => tocar(e.touches[0].clientX, e.currentTarget)}
+          onTouchMove={e => tocar(e.touches[0].clientX, e.currentTarget)} onMouseLeave={() => setFoco(null)} />
+      </svg>
+      {foco != null && (
+        <div className="dica" style={{ left: `${Math.min(Math.max((x(foco) / W) * 100, 20), 80)}%`, top: 6 }}>
+          {dataCurta(mes[foco].dia)} · {mes[foco].total == null ? 'sem leitura' : `${num(mes[foco].total)} ${unidade}`}
+        </div>
+      )}
+      <div className="legenda">
+        <span><i style={{ background: cor, height: 3, borderRadius: 2 }} />Consumo por dia</span>
+        {zona && <span><i style={{ background: 'var(--primaria-clara)', border: '1px dashed var(--primaria)' }} />Zona de consumo normal</span>}
+      </div>
+    </div>
+  );
+}
+
+// "Ver dados": os mesmos valores do gráfico, numa tabela (secções 6.1 e 7.2)
+export function VerDados({ legenda, colunas, linhas }) {
+  return (
+    <details className="ver-dados">
+      <summary>Ver dados</summary>
+      <table>
+        <caption>{legenda}</caption>
+        <thead><tr>{colunas.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead>
+        <tbody>{linhas.map(([a, ...r]) => <tr key={a}><th scope="row">{a}</th>{r.map((v, i) => <td key={i}>{v}</td>)}</tr>)}</tbody>
+      </table>
+    </details>
   );
 }

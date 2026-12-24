@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { useDados, ir, UTILIDADES, num, diaLongo, dataCurta, relogio } from '../util.js';
 import { Topo, Carregamento } from '../components/base.jsx';
-import { GraficoSemana, GraficoDia } from '../components/graficos.jsx';
+import { GraficoSemana, GraficoDia, GraficoMes, VerDados } from '../components/graficos.jsx';
 
 function Segmentos({ atual, base }) {
   return (
@@ -12,6 +12,23 @@ function Segmentos({ atual, base }) {
     </div>
   );
 }
+
+const ARTIGO = { agua: 'água', luz: 'luz', gas: 'gás' };
+
+// O título diz a conclusão do gráfico (regra da secção 6.1)
+function conclusaoSemana(s) {
+  const u = ARTIGO[s.utilidade];
+  if (s.variacao == null) return `${UTILIDADES[s.utilidade].nome}: esta semana e a anterior`;
+  if (s.soma_atual === 0) return `Esta semana ainda não gastaste ${u}`;
+  if (s.variacao === 0) return `Estás a gastar o mesmo que na semana passada`;
+  return `Gastaste ${Math.abs(s.variacao)}% ${s.variacao > 0 ? 'mais' : 'menos'} ${u} do que na semana passada`;
+}
+
+const O_QUE_FAZER = {
+  agua: ['Verifica autoclismos e torneiras.', 'Fecha todas as torneiras e vê se o contador continua a rodar.', 'Se continuar, chama um canalizador.'],
+  luz: ['Vê se ficou algum aparelho ligado, como um aquecedor ou o termoacumulador.', 'Compara as horas com ▲ com o que tinhas ligado.', 'Se não encontrares a causa, fala com um eletricista.'],
+  gas: ['Vê se o aquecimento ou o esquentador esteve ligado mais tempo.', 'Se cheirar a gás, fecha a válvula, abre as janelas, sai de casa e liga para o piquete de gás.', 'Se não encontrares a causa, pede uma inspeção.'],
+};
 
 function Fonte({ utilidade }) {
   const fontes = useDados(() => api('/fontes'), []);
@@ -52,14 +69,14 @@ export function Consumos({ utilidade = 'agua' }) {
                   </button>
                 )}
                 <div className="cartao">
-                  <h2>Esta semana vs. semana passada</h2>
+                  <h2>{conclusaoSemana(s)}</h2>
                   <div className="sub" style={{ marginBottom: 8 }}>
-                    {s.variacao == null ? 'Por dia, em ' + s.unidade : (
-                      <>Até agora, <span className={s.variacao > 0 ? 'var-sobe' : 'var-desce'}>
-                        {s.variacao > 0 ? '▲' : '▼'} {Math.abs(s.variacao)}%</span> face aos mesmos dias da semana passada ({s.unidade})</>
-                    )}
+                    {num(s.soma_atual)} {s.unidade} até ontem · {num(s.soma_anterior)} {s.unidade} nos mesmos dias da semana passada
                   </div>
                   <GraficoSemana dados={s} onDia={(dia) => ir(`/consumos/${utilidade}/dia/${dia}`)} />
+                  <p className="sub" style={{ margin: 0 }}>Toca numa barra para ver esse dia.</p>
+                  <VerDados key={utilidade} legenda="Consumo por dia" colunas={['Dia', `Esta semana (${s.unidade})`, `Anterior (${s.unidade})`]}
+                    linhas={s.dias.map(d => [diaLongo(d.dia), num(d.atual), num(d.anterior)])} />
                   {ultimo && (
                     <button className="ligacao" onClick={() => ir(`/consumos/${utilidade}/dia/${ultimo.dia}`)}>Ver por dia e hora ›</button>
                   )}
@@ -90,17 +107,33 @@ export function ConsumoDia({ utilidade, dia }) {
                   <span>
                     <strong>Consumo acima do normal</strong>
                     Gastaste {num(d.total)} {d.unidade}; o normal para ti é {num(d.zona.min)}–{num(d.zona.max)} {d.unidade}.
-                    {utilidade === 'agua' && ' Se ninguém usou mais água, verifica autoclismos e torneiras.'}
                   </span>
                 </div>
               )}
               <div className="cartao">
-                <div className="sub">{diaLongo(d.dia)}, {dataCurta(d.dia)}</div>
-                <h2 style={{ fontSize: 24, margin: '2px 0' }}>{num(d.total)} {d.unidade}</h2>
-                {d.zona && <div className="sub" style={{ marginBottom: 10 }}>Zona de consumo normal: {num(d.zona.min)}–{num(d.zona.max)} {d.unidade} por dia</div>}
-                <GraficoDia dados={d} />
-                {d.pico && <p className="sub" style={{ margin: '6px 0 0' }}>Hora de maior consumo: {d.pico.hora}h ({num(d.pico.valor)} {d.unidade}).</p>}
+                <h2>{d.zona && d.total > d.zona.max ? `Gastaste acima do normal: ${num(d.total)} ${d.unidade}`
+                  : d.zona && d.total < d.zona.min ? `Gastaste abaixo do normal: ${num(d.total)} ${d.unidade}`
+                  : `Gastaste ${num(d.total)} ${d.unidade}${d.zona ? ', dentro do normal' : ''}`}</h2>
+                <div className="sub" style={{ marginBottom: 8 }}>{diaLongo(d.dia)}, {dataCurta(d.dia)}{d.zona && ` · zona normal ${num(d.zona.min)}–${num(d.zona.max)} ${d.unidade} por dia`}</div>
+                <GraficoMes dados={d} />
+                <VerDados key={utilidade} legenda="Consumo dos últimos 30 dias" colunas={['Dia', `Consumo (${d.unidade})`]}
+                  linhas={d.mes.map(m => [dataCurta(m.dia), num(m.total)])} />
               </div>
+              {d.total > 0 && (
+                <div className="cartao">
+                  <h2>Pico às {d.pico.hora}h, com {num(d.pico.valor)} {d.unidade}</h2>
+                  <div className="sub" style={{ marginBottom: 8 }}>Consumo por hora neste dia</div>
+                  <GraficoDia dados={d} />
+                  <VerDados key={utilidade} legenda="Consumo por hora" colunas={['Hora', `Consumo (${d.unidade})`, 'Zona normal']}
+                    linhas={d.horas.map(h => [`${h.hora}h`, num(h.valor), h.min == null ? '—' : `${num(h.min)}–${num(h.max)}`])} />
+                </div>
+              )}
+              {d.acima_do_normal && (
+                <div className="cartao">
+                  <h2>O que fazer</h2>
+                  <ol className="passos">{O_QUE_FAZER[utilidade].map(p => <li key={p}>{p}</li>)}</ol>
+                </div>
+              )}
               <p className="fonte">A zona normal usa os teus últimos 90 dias (entre os percentis 10 e 90).</p>
               <Fonte utilidade={utilidade} />
             </>

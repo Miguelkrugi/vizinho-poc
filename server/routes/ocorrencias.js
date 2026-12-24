@@ -7,7 +7,7 @@ const LISTA = `
   SELECT o.id, o.numero, o.categoria, o.local, o.titulo, o.estado, o.criada_em, o.atualizada_em,
          (SELECT count(*)::int FROM ocorrencia_afetado a WHERE a.ocorrencia_id = o.id) AS afetados,
          EXISTS (SELECT 1 FROM ocorrencia_afetado a WHERE a.ocorrencia_id = o.id AND a.utilizador_id = $2) AS me_afeta,
-         (o.autor_id = $2) AS minha
+         (o.autor_id = $2 OR EXISTS (SELECT 1 FROM ocorrencia j WHERE j.junta_a = o.id AND j.autor_id = $2)) AS minha
   FROM ocorrencia o
   WHERE o.condominio_id = $1 AND o.junta_a IS NULL`;
 
@@ -47,7 +47,7 @@ r.post('/:id/afeta', async (req, res) => {
 
 // Reportar (ecrãs 04–06). Devolve o n.º do pedido.
 r.post('/', async (req, res) => {
-  const { categoria, local, titulo, descricao = '' } = req.body || {};
+  const { categoria, local, titulo, descricao = '', mostrar_nome = true } = req.body || {};
   if (!categoria || !local || !titulo) return res.status(400).json({ erro: 'Preenche categoria, local e título.' });
   const c = await pool.connect();
   try {
@@ -57,9 +57,9 @@ r.post('/', async (req, res) => {
       [req.user.condominio_id]);
     const numero = `OC-${String(n).padStart(4, '0')}`;
     const { rows: [o] } = await c.query(
-      `INSERT INTO ocorrencia (condominio_id, numero, autor_id, categoria, local, titulo, descricao)
-       VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id, numero, estado`,
-      [req.user.condominio_id, numero, req.user.id, categoria, local, titulo, descricao]);
+      `INSERT INTO ocorrencia (condominio_id, numero, autor_id, categoria, local, titulo, descricao, mostrar_nome)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id, numero, estado`,
+      [req.user.condominio_id, numero, req.user.id, categoria, local, titulo, descricao, mostrar_nome !== false]);
     await c.query(`INSERT INTO ocorrencia_historico (ocorrencia_id, estado, mensagem, autor_id) VALUES ($1,'reportada','Pedido criado.',$2)`,
       [o.id, req.user.id]);
     await c.query('COMMIT');

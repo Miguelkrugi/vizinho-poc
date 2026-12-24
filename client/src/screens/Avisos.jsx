@@ -8,6 +8,7 @@ export default function Avisos({ onLidas }) {
   const abrir = async (n) => {
     if (!n.lida) { await api(`/notificacoes/${n.id}/lida`, { method: 'POST' }); onLidas?.(); }
     if (n.ocorrencia_id) ir(`/ocorrencias/${n.ocorrencia_id}`);
+    else if (n.rota) ir(n.rota);
   };
   return (
     <>
