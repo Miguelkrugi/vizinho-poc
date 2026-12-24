@@ -6,6 +6,15 @@ export const UTILIDADES = {
   gas:  { nome: 'Gás',  cor: 'var(--gas)',  hex: '#B8327A' },
 };
 
+export const CATEGORIAS = {
+  elevador: { nome: 'Elevador', local: 'Elevador' },
+  'água':   { nome: 'Água', local: '' },
+  luz:      { nome: 'Luz', local: '' },
+  garagem:  { nome: 'Garagem', local: 'Garagem -1' },
+  limpeza:  { nome: 'Limpeza', local: '' },
+  outro:    { nome: 'Outro', local: '' },
+};
+
 export const ESTADOS = {
   reportada:    { nome: 'Reportada' },
   em_analise:   { nome: 'Em análise' },
@@ -23,8 +32,16 @@ export const diaCurto = (iso) => DIAS_CURTOS[dataLocal(iso).getDay()];
 export const diaLongo = (iso) => DIAS_LONGOS[dataLocal(iso).getDay()];
 export const dataCurta = (iso) => dataLocal(iso).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' });
 
+// Relógio da app: segue a data do servidor, que pode estar fixa num dia de demonstração
+export const relogio = { desvio: 0, dataDemo: null };
+export const acertarRelogio = ({ agora: a, data_demo }) => {
+  relogio.desvio = new Date(a).getTime() - Date.now();
+  relogio.dataDemo = data_demo;
+};
+export const agora = () => Date.now() + relogio.desvio;
+
 export function tempoRelativo(ts) {
-  const min = Math.round((Date.now() - new Date(ts).getTime()) / 60000);
+  const min = Math.round((agora() - new Date(ts).getTime()) / 60000);
   if (min < 60) return `há ${Math.max(min, 1)} min`;
   const h = Math.round(min / 60);
   if (h < 24) return `há ${h} h`;

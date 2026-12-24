@@ -26,8 +26,8 @@ async function zonaDiaria(fracao, util, antesDe) {
 }
 
 async function semana(fracao, util) {
-  const [{ hoje, seg }] = await q(`SELECT (now() AT TIME ZONE ${TZ})::date::text AS hoje,
-                                          date_trunc('week', now() AT TIME ZONE ${TZ})::date::text AS seg`);
+  const [{ hoje, seg }] = await q(`SELECT (app_agora() AT TIME ZONE ${TZ})::date::text AS hoje,
+                                          date_trunc('week', app_agora() AT TIME ZONE ${TZ})::date::text AS seg`);
   const linhas = await q(`
     WITH d AS (${DIARIO}), s AS (SELECT generate_series(0, 6) AS i)
     SELECT ($3::date + i)::text AS dia,

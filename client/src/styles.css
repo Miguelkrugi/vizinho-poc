@@ -130,3 +130,20 @@ a { color: var(--primaria); }
 .lista-hist li { padding: 8px 0; border-bottom: 1px solid #EEF0F1; }
 .lista-hist li:last-child { border-bottom: 0; }
 .lista-hist .data { font-size: 12px; color: var(--texto-sec); }
+
+/* ---------- Reportar (04–06) e atualizar (16) ---------- */
+.pergunta { font-size: 17px; margin: 0 0 10px; }
+.sub-pergunta { font-size: 13px; line-height: 1.4; color: var(--texto-sec); margin: -4px 0 10px; }
+.opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.opcoes button, .lista-estados button { min-height: 48px; border-radius: 12px; border: 1.5px solid var(--divisoria);
+  background: var(--branco); cursor: pointer; font-size: 15px; }
+.opcoes button[aria-pressed="true"], .lista-estados button[aria-pressed="true"] { border-color: var(--primaria);
+  background: var(--primaria-clara); font-weight: 600; }
+.lista-estados { display: grid; gap: 8px; }
+.lista-estados button { display: flex; align-items: center; gap: 10px; padding: 0 14px; text-align: left; }
+.lista-estados svg { width: 18px; height: 18px; flex-shrink: 0; }
+.campo { display: block; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+.campo input, .campo textarea { display: block; width: 100%; margin-top: 6px; padding: 12px; font: inherit; font-size: 16px;
+  font-weight: 400; color: var(--texto); background: var(--branco); border: 1.5px solid var(--contexto); border-radius: 10px; resize: vertical; }
+.erro { color: var(--erro); font-size: 14px; }
+.sucesso { color: var(--sucesso); font-size: 14px; font-weight: 600; }

@@ -2,7 +2,21 @@
 -- Corre-se com: npm run db:init  (apaga e recria tudo)
 
 DROP TABLE IF EXISTS notificacao, ocorrencia_afetado, ocorrencia_historico, ocorrencia,
-  leitura_consumo, fonte_dados, utilizador, fracao, condominio CASCADE;
+  leitura_consumo, fonte_dados, utilizador, fracao, condominio, app_config CASCADE;
+
+-- Data da demonstração. Com data_demo preenchida, a app inteira vive nesse dia (com a hora real), para todos os
+-- participantes dos testes verem o mesmo. Com NULL, usa a data verdadeira. Muda-se no seed.sql.
+CREATE TABLE app_config (
+  id         boolean PRIMARY KEY DEFAULT true CHECK (id),   -- uma só linha
+  data_demo  date
+);
+
+-- "Agora" da app: usar sempre esta função em vez de now()
+CREATE OR REPLACE FUNCTION app_agora() RETURNS timestamptz LANGUAGE sql STABLE AS $$
+  SELECT coalesce(
+    (SELECT (data_demo + (now() AT TIME ZONE 'Europe/Lisbon')::time) AT TIME ZONE 'Europe/Lisbon' FROM app_config),
+    now())
+$$;
 
 CREATE TABLE condominio (
   id      serial PRIMARY KEY,
@@ -38,8 +52,8 @@ CREATE TABLE ocorrencia (
   estado         text NOT NULL DEFAULT 'reportada'
                  CHECK (estado IN ('reportada','em_analise','em_resolucao','resolvida')),
   junta_a        int  REFERENCES ocorrencia(id), -- preenchido quando o admin junta pedidos repetidos
-  criada_em      timestamptz NOT NULL DEFAULT now(),
-  atualizada_em  timestamptz NOT NULL DEFAULT now()
+  criada_em      timestamptz NOT NULL DEFAULT app_agora(),
+  atualizada_em  timestamptz NOT NULL DEFAULT app_agora()
 );
 
 CREATE TABLE ocorrencia_historico (
@@ -48,14 +62,14 @@ CREATE TABLE ocorrencia_historico (
   estado         text NOT NULL,
   mensagem       text NOT NULL DEFAULT '',
   autor_id       int  REFERENCES utilizador(id),
-  criado_em      timestamptz NOT NULL DEFAULT now()
+  criado_em      timestamptz NOT NULL DEFAULT app_agora()
 );
 
 -- "Também me afeta"
 CREATE TABLE ocorrencia_afetado (
   ocorrencia_id  int NOT NULL REFERENCES ocorrencia(id) ON DELETE CASCADE,
   utilizador_id  int NOT NULL REFERENCES utilizador(id),
-  criado_em      timestamptz NOT NULL DEFAULT now(),
+  criado_em      timestamptz NOT NULL DEFAULT app_agora(),
   PRIMARY KEY (ocorrencia_id, utilizador_id)
 );
 
@@ -67,7 +81,7 @@ CREATE TABLE notificacao (
   titulo         text NOT NULL,
   texto          text NOT NULL,
   lida           boolean NOT NULL DEFAULT false,
-  criada_em      timestamptz NOT NULL DEFAULT now()
+  criada_em      timestamptz NOT NULL DEFAULT app_agora()
 );
 
 -- Leituras horárias de consumo (valores reais de datasets públicos, ver fonte_dados)

@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { useDados, ir, UTILIDADES, num, diaLongo, dataCurta } from '../util.js';
+import { useDados, ir, UTILIDADES, num, diaLongo, dataCurta, relogio } from '../util.js';
 import { Topo, Carregamento } from '../components/base.jsx';
 import { GraficoSemana, GraficoDia } from '../components/graficos.jsx';
 
@@ -20,6 +20,7 @@ function Fonte({ utilidade }) {
   return (
     <p className="fonte">
       Dados reais: <a href={f.url} target="_blank" rel="noreferrer">{f.nome}</a> ({f.licenca}). {f.notas}
+      {relogio.dataDemo && ` Demonstração fixa no dia ${dataCurta(relogio.dataDemo)}.`}
     </p>
   );
 }

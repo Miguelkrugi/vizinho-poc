@@ -26,6 +26,12 @@ app.get('/api/utilizadores', async (_req, res) => {
                     WHERE u.id IN (1,2,3) ORDER BY u.id`));
 });
 
+// Data da app: data_demo fica preenchida quando a demonstração corre num dia fixo
+app.get('/api/config', async (_req, res) => {
+  const [c] = await q('SELECT app_agora() AS agora, (SELECT data_demo::text FROM app_config) AS data_demo');
+  res.json(c);
+});
+
 app.get('/api/fontes', async (_req, res) => res.json(await q('SELECT * FROM fonte_dados ORDER BY utilidade')));
 
 // Restantes rotas exigem utilizador
