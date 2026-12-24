@@ -1,0 +1,16 @@
+{
+  "name": "vizinho-poc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vizinho — prova de conceito (EUVI, ISCTE). App web de condomínio que simula um telemóvel.",
+  "type": "module",
+  "scripts": {
+    "setup": "npm install --prefix server && npm install --prefix client",
+    "db:init": "node server/scripts/initdb.js",
+    "dev:server": "node --watch server/index.js",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm install --prefix server && npm install --prefix client --include=dev && npm run build --prefix client",
+    "start": "node server/index.js"
+  },
+  "engines": { "node": ">=20.12" }
+}
