@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "setup": "npm install --prefix server && npm install --prefix client",
+    "dados:obter": "node server/scripts/obter-dados.js",
+    "dados:gerar": "node server/scripts/gerar-consumos.js",
     "db:init": "node server/scripts/initdb.js",
     "dev:server": "node --watch server/index.js",
     "dev:client": "npm run dev --prefix client",

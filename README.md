@@ -49,12 +49,17 @@ client/    app React (screens/ = ecrãs do lo-fi, components/graficos.jsx = grá
 
 ## Dados e fontes
 
-Os consumos são **leituras reais** de casas, tiradas de datasets públicos. Só se agregam por hora e se deslocam as datas para a semana atual; nenhum valor é alterado. As fontes aparecem também dentro da app.
+Os consumos são **leituras reais** de casas, tiradas de datasets públicos. O `db/consumos.sql` já vem no repositório; para o voltar a gerar: `npm run dados:obter` e depois `npm run dados:gerar`.
+
+O que se fez aos dados: agregação por hora; conversão de unidades (m³ para L, Wh para kWh); soma dos contadores de água fria e quente; passagem de UTC para hora local; e deslocamento das datas em semanas inteiras, para manter o dia da semana e a época do ano. As horas em que o sensor de gás esteve sem sinal ficam sem leitura, e os dias com mais de 2 dessas horas são omitidos.
+
+- **Água e luz:** casa 7 do hihAigua (2025). As leituras cobrem 14 set. 2026 a 28 fev. 2027, com uma junção a 31 dez. (antes: +364 dias; a partir daí: +728 dias).
+- **Gás:** casa 62 do IDEAL, um apartamento com 2 residentes (2016/17, +3654 dias). Inclui aquecimento.
 
 | Utilidade | Fonte | Licença |
 |---|---|---|
 | Água e luz | Graupera-Serra et al. (2026), *hihAigua dataset*, Zenodo, https://zenodo.org/records/21704780 | CC BY 4.0 |
-| Gás | Pullinger et al. (2021), *The IDEAL household energy dataset*, https://datashare.ed.ac.uk/handle/10283/3647 | CC BY 4.0 |
+| Gás | Goddard et al. (2021), *IDEAL Household Energy Dataset*, https://doi.org/10.7488/ds/2836 | CC BY 4.0 |
 | Referência PT | INE: consumo de água por habitante (0000995), eletricidade (0008222), gás doméstico (0002099) | Dados abertos |
 
 O prédio, as pessoas e as ocorrências são conteúdo de demonstração, baseado nos cenários da secção 7.2 do relatório.

@@ -60,11 +60,11 @@ SELECT setval('utilizador_id_seq', (SELECT max(id) FROM utilizador));
 SELECT setval('ocorrencia_id_seq', (SELECT max(id) FROM ocorrencia));
 
 INSERT INTO fonte_dados (utilidade, nome, url, licenca, notas) VALUES
-  ('agua', 'hihAigua dataset (Graupera-Serra et al., 2026)', 'https://zenodo.org/records/21704780', 'CC BY 4.0',
-   'Casa real em Espanha, 2025, leituras de 7 em 7 min agregadas por hora. Datas deslocadas para a semana atual; valores inalterados.'),
-  ('luz',  'hihAigua dataset (Graupera-Serra et al., 2026)', 'https://zenodo.org/records/21704780', 'CC BY 4.0',
-   'Mesma casa da água. Agregado por hora; datas deslocadas; valores inalterados.'),
-  ('gas',  'IDEAL household energy dataset (Pullinger et al., 2021)', 'https://datashare.ed.ac.uk/handle/10283/3647', 'CC BY 4.0',
-   'Casa real no Reino Unido (inclui aquecimento). Agregado por hora; datas deslocadas; valores inalterados.'),
+  ('agua', 'hihAigua dataset (Graupera-Serra et al., 2026)', 'https://doi.org/10.5281/zenodo.21704780', 'CC BY 4.0',
+   'Casa real em Espanha, 2025 (água fria e quente). Leituras agregadas por hora; datas deslocadas em semanas inteiras.'),
+  ('luz',  'hihAigua dataset (Graupera-Serra et al., 2026)', 'https://doi.org/10.5281/zenodo.21704780', 'CC BY 4.0',
+   'Mesma casa da água. Leituras agregadas por hora; datas deslocadas em semanas inteiras.'),
+  ('gas',  'IDEAL Household Energy Dataset (Goddard et al., 2021)', 'https://doi.org/10.7488/ds/2836', 'CC BY 4.0',
+   'Apartamento real em Edimburgo, 2 residentes, 2016/17 (inclui aquecimento). Leituras agregadas por hora; datas deslocadas em semanas inteiras.'),
   ('referencia', 'INE · Consumo de água por habitante (0000995), eletricidade (0008222), gás doméstico (0002099)',
    'https://www.ine.pt', 'Dados abertos INE', 'Referência portuguesa para enquadrar a zona de consumo normal.');
