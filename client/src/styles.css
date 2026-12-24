@@ -186,3 +186,7 @@ a { color: var(--primaria); }
 .ver-dados caption { text-align: left; color: var(--texto-sec); padding-bottom: 4px; }
 .ver-dados th, .ver-dados td { padding: 5px 4px; border-bottom: 1px solid #EEF0F1; text-align: right; font-variant-numeric: tabular-nums; }
 .ver-dados th:first-child { text-align: left; font-weight: 500; }
+
+/* Trocar de utilizador: só no telemóvel, onde a nota lateral não aparece */
+.so-telemovel { display: none; }
+@media (max-width: 600px) { .so-telemovel { display: block; margin: 8px auto 0; min-height: 44px; color: var(--texto-sec); font-weight: 500; } }

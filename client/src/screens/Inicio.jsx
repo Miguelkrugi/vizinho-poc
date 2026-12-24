@@ -78,6 +78,9 @@ export default function Inicio({ utilizador }) {
             <div className="sub">{ultimo.titulo} ›</div>
           </button>
         )}
+
+        {/* Só no telemóvel: no computador, o botão está ao lado da moldura */}
+        <button className="ligacao so-telemovel" onClick={() => ir('/sair')}>Trocar de utilizador (demonstração)</button>
       </div>
     </>
   );
